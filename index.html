@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAPSTAN — Instrumen Janji Es Dua Tenggat TAMBAT (KPS-01)</title>
+  <meta name="description" content="Instrumen keputusan dua tenggat TAMBAT (KPS-01) untuk kepastian pasokan es nelayan Pujiharjo, Kabupaten Malang." />
+  <link rel="stylesheet" href="css/style.css" />
+  <script defer src="vendor/gsap.min.js"></script>
+  <script defer src="vendor/ScrollTrigger.min.js"></script>
+  <script defer src="vendor/lenis.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <canvas id="world-cgi-canvas" aria-hidden="true"></canvas>
+  <div class="grain-layer" aria-hidden="true"></div>
+  <canvas id="brush-canvas" aria-hidden="true"></canvas>
+
+  <!-- Custom Engineering Crosshair Reticle -->
+  <div id="reticle" class="reticle" aria-hidden="true">
+    <div class="reticle-ring"></div>
+    <span id="reticle-readout" class="reticle-readout">KPS 0000,0000</span>
+  </div>
+
+  <!-- Hardware Self-Test Preloader -->
+  <div id="boot-screen" class="boot-screen" role="status" aria-live="polite">
+    <div class="boot-box">
+      <div class="boot-head">
+        <span>KAPSTAN | KPS-01</span>
+        <span>REV 2.4 | OFFLINE COUNTER</span>
+      </div>
+      <ul id="boot-lines" class="boot-lines"></ul>
+      <div class="boot-bar"><div id="boot-bar-fill" class="boot-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Sticky Architectural Navbar -->
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand" aria-label="KAPSTAN Home">
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="36" height="36" rx="3" stroke="currentColor" stroke-width="1.6" />
+          <polygon points="10,27 20,9 30,27" stroke="#4ef2d2" stroke-width="2" fill="none" />
+          <line x1="8" y1="31" x2="32" y2="31" stroke="#ffb338" stroke-width="2.2" />
+          <circle cx="20" cy="21" r="3.4" fill="#ff4c29" />
+        </svg>
+        <div>
+          <span class="brand-word">KAPSTAN</span>
+          <span class="brand-code">KPS-01 | TAMBAT</span>
+        </div>
+      </a>
+
+      <nav aria-label="Navigasi Utama">
+        <ul class="nav-links">
+          <li><a href="#sec-facts" data-i18n="nav.case">Kasus</a></li>
+          <li><a href="#sec-anatomy" data-i18n="nav.anatomy">Anatomi 3D</a></li>
+          <li><a href="#sec-flow" data-i18n="nav.flow">Alur</a></li>
+          <li><a href="#sec-sim" data-i18n="nav.sim">Simulator</a></li>
+          <li><a href="#sec-dual" data-i18n="nav.deadline">Dua Tenggat</a></li>
+          <li><a href="#sec-evidence" data-i18n="nav.evidence">Bukti</a></li>
+          <li><a href="#sec-bode" data-i18n="nav.bode">Bode</a></li>
+          <li><a href="#sec-team" data-i18n="nav.team">Tim</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-controls">
+        <div class="pill-toggle" role="group" aria-label="Suara Taktil">
+          <button type="button" id="sfx-toggle" class="is-on" title="Tactile Hardware Audio">SFX</button>
+        </div>
+        <div class="pill-toggle" role="group" aria-label="Bahasa">
+          <button type="button" data-set-lang="id" class="is-on">ID</button>
+          <button type="button" data-set-lang="en">EN</button>
+        </div>
+        <div class="pill-toggle" role="group" aria-label="Tema">
+          <button type="button" data-set-theme="dark" class="is-on">DRK</button>
+          <button type="button" data-set-theme="light">LGT</button>
+        </div>
+        <a href="#sec-sim" class="retro-btn is-sm">
+          <span class="btn-fill btn-fill-1"></span>
+          <span class="btn-fill btn-fill-2"></span>
+          <span data-i18n="nav.cta">Uji Pesanan</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Right-Side Chapter Minimap Rail -->
+  <aside class="minimap-rail" aria-label="Peta Bab">
+    <a href="#top" class="minimap-dot is-active" data-target="top"><span>00</span><i class="bar"></i></a>
+    <a href="#sec-dilemma" class="minimap-dot" data-target="sec-dilemma"><span>01</span><i class="bar"></i></a>
+    <a href="#sec-facts" class="minimap-dot" data-target="sec-facts"><span>02</span><i class="bar"></i></a>
+    <a href="#sec-anatomy" class="minimap-dot" data-target="sec-anatomy"><span>03</span><i class="bar"></i></a>
+    <a href="#sec-flow" class="minimap-dot" data-target="sec-flow"><span>04</span><i class="bar"></i></a>
+    <a href="#sec-sim" class="minimap-dot" data-target="sec-sim"><span>05</span><i class="bar"></i></a>
+    <a href="#sec-dual" class="minimap-dot" data-target="sec-dual"><span>06</span><i class="bar"></i></a>
+    <a href="#sec-evidence" class="minimap-dot" data-target="sec-evidence"><span>07</span><i class="bar"></i></a>
+    <a href="#sec-bode" class="minimap-dot" data-target="sec-bode"><span>08</span><i class="bar"></i></a>
+    <a href="#sec-roadmap" class="minimap-dot" data-target="sec-roadmap"><span>09</span><i class="bar"></i></a>
+  </aside>
+
+  <main>
+    <!-- ================================================================
+         SEC 00 — HERO STAGE (4D NEON-GHOST + LIVE 3D KPS-01 CONSOLE)
+         ================================================================ -->
+    <section id="top" class="hero" data-chapter="00">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow-badge">
+              <span class="eyebrow-dot"></span>
+              <span data-i18n="hero.eyebrow">UNIT KPS-01  |  KONSEP LOKET ES PUJIHARJO  |  SIMULASI SINTETIS</span>
+            </div>
+
+            <div class="ghost-4d-wrap" data-brush-zone>
+              <h1 class="ghost-4d" data-i18n="hero.titleMain">KAPSTAN</h1>
+              <span class="ghost-plane p1" aria-hidden="true">KAPSTAN</span>
+              <span class="ghost-plane p2" aria-hidden="true">KAPSTAN</span>
+            </div>
+
+            <p class="hero-question" data-brush data-i18n="hero.titleSub">
+              Berapa kilogram es yang berani dijanjikan sebelum nelayan Pujiharjo melaut?
+            </p>
+            <p class="hero-lead" data-i18n="hero.lead">
+              Konsol keputusan luring TAMBAT memisahkan stok es yang benar-benar sudah ditimbang dari janji produksi bersyarat, lalu menegakkan tenggat kabar lebih awal ketika nelayan masih sempat mencari pasokan pengganti.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#sec-sim" class="retro-btn">
+                <span class="btn-fill btn-fill-1"></span>
+                <span class="btn-fill btn-fill-2"></span>
+                <span data-i18n="hero.ctaPrimary">Buka Meja Simulasi</span>
+              </a>
+              <a href="#sec-anatomy" class="retro-btn is-ghost">
+                <span class="btn-fill btn-fill-1"></span>
+                <span class="btn-fill btn-fill-2"></span>
+                <span data-i18n="hero.ctaSecondary">Bedah Anatomi 3D</span>
+              </a>
+            </div>
+
+            <div class="honest-strip" data-i18n="hero.statusTag">MODEL SINTETIS  |  BELUM DIUJI LAPANGAN</div>
+          </div>
+
+          <!-- Interactive 3D CAD Stage -->
+          <div id="hero-stage" class="stage-frame">
+            <div class="stage-top">
+              <span data-i18n="hero.stageTop">CAD | KPS-01 | 7 SUBRAKITAN</span>
+              <div class="mode-tabs" role="tablist" aria-label="Mode Tampilan 3D">
+                <button type="button" class="mode-tab is-active" data-mode="render" data-i18n="hero.modeRender">RENDER PBR</button>
+                <button type="button" class="mode-tab" data-mode="blueprint" data-i18n="hero.modeBlueprint">CETAK BIRU CAD</button>
+                <button type="button" class="mode-tab" data-mode="xray" data-i18n="hero.modeXray">X-RAY</button>
+              </div>
+            </div>
+
+            <div class="stage-canvas-wrap">
+              <canvas id="hero-canvas" tabindex="0" aria-label="Model 3D interaktif konsol KAPSTAN KPS-01"></canvas>
+              <svg id="hero-svg" class="callout-svg" aria-hidden="true"></svg>
+              <div id="hero-pins" class="callout-pins"></div>
+            </div>
+
+            <div class="cam-presets">
+              <div class="cam-btn-row" role="group" aria-label="Sudut Kamera 3D">
+                <button type="button" class="cam-chip is-active" data-cam="iso" data-i18n="hero.camIso">ISO 3/4</button>
+                <button type="button" class="cam-chip" data-cam="front" data-i18n="hero.camFront">PANEL DEPAN</button>
+                <button type="button" class="cam-chip" data-cam="rear" data-i18n="hero.camRear">PCB BELAKANG</button>
+                <button type="button" class="cam-chip" data-cam="top" data-i18n="hero.camTop">STRUK ATAS</button>
+              </div>
+              <span id="hero-touch-hint" class="touch-telemetry">DIRECT TOUCH READY | CLICK 3D DIAL OR KEYS | DRAG 360°</span>
+            </div>
+
+            <div class="stage-bar">
+              <div class="stage-ctrl-group">
+                <button type="button" id="btn-rotate" class="ctrl-btn" aria-pressed="true" data-i18n="hero.ctrlRotate">Putar 360°</button>
+                <button type="button" id="btn-explode" class="ctrl-btn" aria-pressed="false" data-i18n="hero.ctrlExplode">Urai 7 Lapisan</button>
+                <button type="button" id="btn-reset" class="ctrl-btn" data-i18n="hero.ctrlReset">Atur Ulang</button>
+              </div>
+              <span class="stage-hint" data-i18n="hero.dragHint">Seret 360° | Klik kenop putar & tombol 3D langsung pada konsol</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="glyph-seam" aria-hidden="true">
+      <span>SEAM 01 | DUAL-DEADLINE ENGINE</span>
+      <span class="glyph-stream"></span>
+      <span>PUJIHARJO 8.316°S 112.913°E</span>
+    </div>
+
+    <!-- ================================================================
+         SEC 01 — SONY WALKMAN SCROLL-SCRUBBED HIGHLIGHT DILEMMA
+         ================================================================ -->
+    <section id="sec-dilemma" class="scrub-section" data-chapter="01">
+      <div class="scrub-sticky">
+        <div class="wrap">
+          <p class="kicker" data-i18n="scrub.kicker">SEC 01 — DILEMA PUKUL TIGA SUBUH</p>
+          <h2 id="scrub-statement" class="scrub-statement" data-brush>
+            Datang tepat waktu pada pukul 04.00. Tetap terlambat memberi kabar pada pukul 03.00.
+          </h2>
+          <p class="scrub-body" data-i18n="scrub.body">
+            Seorang petugas loket dapat memenuhi semua penyerahan pukul empat pagi dan tetap merugikan nelayan. Bila mencari es pengganti membutuhkan satu jam, pukul tiga adalah batas terakhir ketika informasi masih bernilai menyelamatkan jadwal melaut.
+          </p>
+
+          <div class="scrub-stats">
+            <div class="scrub-stat">
+              <div class="scrub-stat-val" data-cipher="200 KG">200 KG</div>
+              <div class="scrub-stat-lbl" data-i18n="scrub.stat1Label">STOK BEBAS CONTOH</div>
+            </div>
+            <div class="scrub-stat">
+              <div class="scrub-stat-val" data-cipher="1.800 KG">1.800 KG</div>
+              <div class="scrub-stat-lbl" data-i18n="scrub.stat2Label">TAMBAHAN BERSYARAT</div>
+            </div>
+            <div class="scrub-stat">
+              <div class="scrub-stat-val" data-cipher="03:00 WIB">03:00 WIB</div>
+              <div class="scrub-stat-lbl" data-i18n="scrub.stat3Label">TENGGAT KABAR AWAL</div>
+            </div>
+            <div class="scrub-stat">
+              <div class="scrub-stat-val" data-cipher="04:00 WIB">04:00 WIB</div>
+              <div class="scrub-stat-lbl" data-i18n="scrub.stat4Label">JAM PENGAMBILAN</div>
+            </div>
+          </div>
+
+          <!-- V3 Cinema CGI Alight-Motion Coastal Control Bay Explainer -->
+          <div class="motion-lab-box">
+            <div class="motion-lab-head">
+              <span style="color:var(--cryo);font-weight:700;" data-i18n="hero.mlabTitle">LIVE MOTION GRAPHICS  |  SIMULASI ALUR DUA TENGGAT PUJIHARJO</span>
+              <div class="stage-ctrl-group">
+                <button type="button" class="ctrl-btn" data-mlab="tambat" aria-pressed="true" data-i18n="hero.mlabTambat">MODE TAMBAT — KABAR 03.00</button>
+                <button type="button" class="ctrl-btn" data-mlab="blind" aria-pressed="false" data-i18n="hero.mlabBlind">TANPA KABAR AWAL — 04.00</button>
+              </div>
+            </div>
+            <canvas id="motion-lab-canvas" aria-label="Animasi motion graphics alur pabrik es, jam tenggat 03.00 dan 04.00, serta kapal nelayan"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SEC 02 — VERIFIED PUBLIC CONTEXT (PUJIHARJO & KNMP)
+         ================================================================ -->
+    <section id="sec-facts" class="section" data-chapter="02">
+      <div class="wrap">
+        <p class="kicker" data-i18n="facts.kicker">SEC 02 — LANDASAN KASUS PUJIHARJO & KNMP</p>
+        <h2 class="sec-title" data-brush data-i18n="facts.heading">Mesin es berdiri di desa. Kepastian janji belum otomatis menyusul.</h2>
+        <p class="sec-sub" data-i18n="facts.sub"></p>
+
+        <div class="facts-grid">
+          <article class="fact-card">
+            <div>
+              <canvas id="fact-anim-1" class="fact-anim-canvas" aria-hidden="true"></canvas>
+              <div class="fact-idx">DATA PUBLIK 01</div>
+              <div class="fact-num" data-cipher="3–4 JAM" data-i18n="facts.f1Num">3–4 JAM</div>
+              <h3 class="fact-title" data-i18n="facts.f1Title"></h3>
+              <p class="fact-desc" data-i18n="facts.f1Desc"></p>
+            </div>
+            <div class="fact-src" data-i18n="facts.f1Src"></div>
+          </article>
+
+          <article class="fact-card">
+            <div>
+              <canvas id="fact-anim-2" class="fact-anim-canvas" aria-hidden="true"></canvas>
+              <div class="fact-idx">DATA PUBLIK 02</div>
+              <div class="fact-num" data-cipher="28 TON" data-i18n="facts.f2Num">28 TON</div>
+              <h3 class="fact-title" data-i18n="facts.f2Title"></h3>
+              <p class="fact-desc" data-i18n="facts.f2Desc"></p>
+            </div>
+            <div class="fact-src" data-i18n="facts.f2Src"></div>
+          </article>
+
+          <article class="fact-card">
+            <div>
+              <canvas id="fact-anim-3" class="fact-anim-canvas" aria-hidden="true"></canvas>
+              <div class="fact-idx">DATA PUBLIK 03</div>
+              <div class="fact-num" data-cipher="1.269" data-i18n="facts.f3Num">1.269</div>
+              <h3 class="fact-title" data-i18n="facts.f3Title"></h3>
+              <p class="fact-desc" data-i18n="facts.f3Desc"></p>
+            </div>
+            <div class="fact-src" data-i18n="facts.f3Src"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="glyph-seam" aria-hidden="true">
+      <span>SEAM 02 | 7-LAYER EXPLODED HARDWARE</span>
+      <span class="glyph-stream"></span>
+      <span>ELECTRO + COMP.ENG</span>
+    </div>
+
+    <!-- ================================================================
+         SEC 03 — PINNED 3D EXPLODED ANATOMY WITH NUMBERED CALLOUTS 01-07
+         ================================================================ -->
+    <section id="sec-anatomy" class="anatomy-section" data-chapter="03">
+      <div class="anatomy-sticky">
+        <div class="wrap">
+          <p class="kicker" data-i18n="anatomy.kicker"></p>
+          <h2 class="sec-title" data-brush data-i18n="anatomy.heading"></h2>
+          <p class="sec-sub" data-i18n="anatomy.sub" style="margin-bottom:24px;"></p>
+
+          <div class="anatomy-grid">
+            <div id="anat-stage" class="stage-frame anatomy-stage">
+              <div class="stage-top">
+                <span data-i18n="anatomy.hintScroll"></span>
+                <div class="mode-tabs">
+                  <button type="button" class="mode-tab is-active" data-mode="render" data-i18n="hero.modeRender">RENDER PBR</button>
+                  <button type="button" class="mode-tab" data-mode="blueprint" data-i18n="hero.modeBlueprint">CETAK BIRU CAD</button>
+                  <button type="button" class="mode-tab" data-mode="xray" data-i18n="hero.modeXray">X-RAY</button>
+                </div>
+              </div>
+              <div class="stage-canvas-wrap">
+                <canvas id="anat-canvas" tabindex="0" aria-label="Bedah anatomi 3D 7 komponen KPS-01"></canvas>
+                <svg id="anat-svg" class="callout-svg" aria-hidden="true"></svg>
+                <div id="anat-pins" class="callout-pins"></div>
+              </div>
+              <div class="cam-presets">
+                <div class="cam-btn-row" role="group" aria-label="Sudut Kamera 3D">
+                  <button type="button" class="cam-chip is-active" data-cam="iso" data-i18n="hero.camIso">ISO 3/4</button>
+                  <button type="button" class="cam-chip" data-cam="front" data-i18n="hero.camFront">PANEL DEPAN</button>
+                  <button type="button" class="cam-chip" data-cam="rear" data-i18n="hero.camRear">PCB BELAKANG</button>
+                  <button type="button" class="cam-chip" data-cam="top" data-i18n="hero.camTop">STRUK ATAS</button>
+                </div>
+                <span id="anat-touch-hint" class="touch-telemetry">INSPECT 7 LAYERS | CLICK PINS 01–07 | DRAG 360°</span>
+              </div>
+
+            <div class="stage-bar">
+                <button type="button" id="anat-rotate-btn" class="ctrl-btn" aria-pressed="false" data-i18n="hero.ctrlRotate">Putar 360°</button>
+                <div class="explode-meter" style="margin:0;flex:1;max-width:320px;">
+                  <span>URAI</span>
+                  <input type="range" id="anat-explode-slider" min="0" max="100" value="0" aria-label="Persentase urai komponen" />
+                  <span id="anat-explode-pct">0%</span>
+                </div>
+              </div>
+            </div>
+
+            <aside class="spec-drawer" aria-live="polite">
+              <div id="part-pills" class="part-pills"></div>
+              <div class="spec-part-head">
+                <span id="spec-num" class="spec-part-num">01</span>
+                <h3 id="spec-name" class="spec-part-name"></h3>
+              </div>
+              <div class="spec-row">
+                <div class="spec-row-lbl" data-i18n="anatomy.specRole"></div>
+                <p id="spec-role" class="spec-row-val"></p>
+              </div>
+              <div class="spec-row">
+                <div class="spec-row-lbl" data-i18n="anatomy.specFn"></div>
+                <p id="spec-fn" class="spec-row-val"></p>
+              </div>
+              <div class="spec-row">
+                <div class="spec-row-lbl" data-i18n="anatomy.specRisk"></div>
+                <p id="spec-risk" class="spec-row-val"></p>
+              </div>
+              <div class="spec-row">
+                <div class="spec-row-lbl" data-i18n="anatomy.specAction"></div>
+                <p id="spec-action" class="spec-row-val"></p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SEC 04 — MONOCHROME INTERACTIVE FLOWCHART (PLANTUML LOGIC)
+         ================================================================ -->
+    <section id="sec-flow" class="section" data-chapter="04">
+      <div class="wrap">
+        <p class="kicker" data-i18n="flow.kicker"></p>
+        <h2 class="sec-title" data-brush data-i18n="flow.heading"></h2>
+        <p class="sec-sub" data-i18n="flow.sub"></p>
+
+        <div class="flow-controls">
+          <button type="button" class="ctrl-btn" data-flow="normal" aria-pressed="true" data-i18n="flow.btnNormal"></button>
+          <button type="button" class="ctrl-btn" data-flow="hold" aria-pressed="false" data-i18n="flow.btnHold"></button>
+          <button type="button" class="ctrl-btn" data-flow="stale" aria-pressed="false" data-i18n="flow.btnStale"></button>
+          <button type="button" class="ctrl-btn" data-flow="badstock" aria-pressed="false" data-i18n="flow.btnBadStock"></button>
+        </div>
+
+        <div class="flow-board">
+          <svg class="flow-svg" viewBox="0 0 980 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flowchart keputusan TAMBAT">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
+              </marker>
+            </defs>
+
+            <!-- Connectors -->
+            <path id="fe1" class="fl-edge" d="M 280 76 L 280 108" marker-end="url(#arr)" />
+            <path id="fe2" class="fl-edge" d="M 280 176 L 280 208" marker-end="url(#arr)" />
+            <path id="fe2no" class="fl-edge" d="M 455 142 L 580 142" marker-end="url(#arr)" />
+            <path id="fe3" class="fl-edge" d="M 280 270 L 280 302" marker-end="url(#arr)" />
+            <path id="fe4" class="fl-edge" d="M 280 370 L 280 402" marker-end="url(#arr)" />
+            <path id="fe4no" class="fl-edge" d="M 455 336 L 580 336" marker-end="url(#arr)" />
+            <path id="fe4no2" class="fl-edge" d="M 755 370 L 755 496 L 636 496" marker-end="url(#arr)" />
+            <path id="fe5" class="fl-edge" d="M 280 470 L 280 496 L 340 496" marker-end="url(#arr)" />
+            <path id="fe5no" class="fl-edge" d="M 455 436 L 580 436" marker-end="url(#arr)" />
+            <path id="fe5no2" class="fl-edge" d="M 710 470 L 710 496 L 636 496" marker-end="url(#arr)" />
+            <path id="fe6" class="fl-edge" d="M 505 496 L 505 496" />
+
+            <!-- Node 1 -->
+            <rect id="fb1" class="fl-box" x="45" y="16" width="470" height="60" rx="5" />
+            <text x="280" y="40" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#111" data-i18n="flow.n1"></text>
+            <text x="280" y="60" text-anchor="middle" font-family="monospace" font-size="11" fill="#333" data-i18n="flow.n1s"></text>
+
+            <!-- Decision 1 -->
+            <polygon id="fb2" class="fl-box" points="280,108 455,142 280,176 105,142" />
+            <text x="280" y="146" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#111" data-i18n="flow.n2"></text>
+            <text x="294" y="196" font-family="monospace" font-size="11" font-weight="700" fill="#111" data-i18n="flow.yes"></text>
+            <text x="480" y="134" font-family="monospace" font-size="11" font-weight="700" fill="#111" data-i18n="flow.no"></text>
+
+            <rect id="fb2no" class="fl-box" x="580" y="110" width="350" height="64" rx="5" />
+            <text x="755" y="146" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#111" data-i18n="flow.n2no"></text>
+
+            <!-- Node 3 -->
+            <rect id="fb3" class="fl-box" x="45" y="208" width="470" height="62" rx="5" />
+            <text x="280" y="233" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="700" fill="#111" data-i18n="flow.n3"></text>
+            <text x="280" y="253" text-anchor="middle" font-family="monospace" font-size="11" fill="#333" data-i18n="flow.n3s"></text>
+
+            <!-- Decision 2 -->
+            <polygon id="fb4" class="fl-box" points="280,302 455,336 280,370 105,336" />
+            <text x="280" y="340" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#111" data-i18n="flow.n4"></text>
+            <text x="294" y="390" font-family="monospace" font-size="11" font-weight="700" fill="#111" data-i18n="flow.yes"></text>
+            <text x="480" y="328" font-family="monospace" font-size="11" font-weight="700" fill="#111" data-i18n="flow.no"></text>
+
+            <rect id="fb4no" class="fl-box" x="580" y="304" width="350" height="64" rx="5" />
+            <text x="755" y="340" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#111" data-i18n="flow.n4no"></text>
+
+            <!-- Decision 3 -->
+            <polygon id="fb5" class="fl-box" points="280,402 455,436 280,470 105,436" />
+            <text x="280" y="440" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="700" fill="#111" data-i18n="flow.n5"></text>
+            <text x="480" y="428" font-family="monospace" font-size="11" font-weight="700" fill="#111" data-i18n="flow.no"></text>
+
+            <rect id="fb5no" class="fl-box" x="580" y="404" width="350" height="64" rx="5" />
+            <text x="755" y="440" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#111" data-i18n="flow.n5no"></text>
+
+            <!-- Final Commit & Handover -->
+            <rect id="fb6" class="fl-box" x="45" y="484" width="295" height="62" rx="5" />
+            <text x="192" y="509" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#111" data-i18n="flow.n6"></text>
+            <text x="192" y="529" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#333" data-i18n="flow.n6s"></text>
+
+            <rect id="fb7" class="fl-box" x="358" y="484" width="278" height="62" rx="5" />
+            <text x="497" y="509" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#111" data-i18n="flow.n7"></text>
+            <text x="497" y="529" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#333" data-i18n="flow.n7s"></text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <div class="glyph-seam" aria-hidden="true">
+      <span>SEAM 03 | 125-STATE STRESS EVALUATOR</span>
+      <span class="glyph-stream"></span>
+      <span>Δ = {0, 5, 10, 15, 20}</span>
+    </div>
+
+    <!-- ================================================================
+         SEC 05 — INTERACTIVE ORDER DESK SIMULATOR + 125-CELL MATRIX
+         ================================================================ -->
+    <section id="sec-sim" class="section" data-chapter="05">
+      <div class="wrap">
+        <p class="kicker" data-i18n="sim.kicker"></p>
+        <h2 class="sec-title" data-brush data-i18n="sim.heading"></h2>
+        <p class="sec-sub" data-i18n="sim.sub"></p>
+
+        <div class="sim-grid">
+          <div class="panel">
+            <div class="spec-row-lbl" data-i18n="sim.presetsLabel" style="margin-bottom:10px;"></div>
+            <div class="preset-row">
+              <button type="button" class="ctrl-btn" data-preset="0" data-i18n="sim.p1"></button>
+              <button type="button" class="ctrl-btn" data-preset="1" data-i18n="sim.p2"></button>
+              <button type="button" class="ctrl-btn" data-preset="2" data-i18n="sim.p3"></button>
+              <button type="button" class="ctrl-btn" data-preset="3" data-i18n="sim.p4"></button>
+              <button type="button" class="ctrl-btn" data-preset="4" data-i18n="sim.p5"></button>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <label for="sim-w" data-i18n="sim.lblWater"></label>
+                <span id="val-w" class="slider-val">2.200 L</span>
+              </div>
+              <input id="sim-w" type="range" min="1600" max="2800" step="20" value="2200" />
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <label for="sim-e" data-i18n="sim.lblEnergy"></label>
+                <span id="val-e" class="slider-val">264 kWh</span>
+              </div>
+              <input id="sim-e" type="range" min="192" max="336" step="4" value="264" />
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-head">
+                <label for="sim-t" data-i18n="sim.lblTime"></label>
+                <span id="val-t" class="slider-val">10,0 jam</span>
+              </div>
+              <input id="sim-t" type="range" min="6" max="12" step="0.2" value="10" />
+            </div>
+
+            <div class="check-list">
+              <label class="check-item"><input type="checkbox" id="sim-early" /><span data-i18n="sim.togEarly"></span></label>
+              <label class="check-item"><input type="checkbox" id="sim-stale" /><span data-i18n="sim.togStale"></span></label>
+              <label class="check-item"><input type="checkbox" id="sim-strict" /><span data-i18n="sim.togStrict"></span></label>
+            </div>
+          </div>
+
+          <div class="receipt-card" aria-live="polite">
+            <div class="receipt-top">
+              <span data-i18n="sim.receiptTitle"></span>
+              <span id="out-status" class="status-badge is-hold">CEK ULANG</span>
+            </div>
+
+            <div class="receipt-lines">
+              <div class="r-line">
+                <div class="r-line-lbl" data-i18n="sim.line1Lbl"></div>
+                <div id="out-free" class="r-line-num">200 kg</div>
+              </div>
+              <div class="r-line is-cond">
+                <div class="r-line-lbl" data-i18n="sim.line2Lbl"></div>
+                <div id="out-extra" class="r-line-num">0 kg</div>
+              </div>
+            </div>
+
+            <div class="gauge-bar">
+              <div id="gauge-fill" class="gauge-fill" style="width:36%"></div>
+              <div id="gauge-cut" class="gauge-cut" style="left:50.4%"></div>
+            </div>
+            <div class="gauge-meta">
+              <span id="out-support">3 × 3 × 5 = 45 / 125</span>
+              <span id="out-thresh">AMBANG: h = 63</span>
+            </div>
+
+            <p id="sim-msg" class="sim-msg"></p>
+
+            <div class="matrix-wrap">
+              <div class="matrix-head">
+                <span data-i18n="sim.matrixTitle"></span>
+                <span>
+                  <span style="color:var(--cryo)">■</span> <span data-i18n="sim.matrixLegendPass"></span> &nbsp;
+                  <span style="color:var(--vermilion)">■</span> <span data-i18n="sim.matrixLegendFail"></span>
+                </span>
+              </div>
+              <div id="matrix-slices" class="matrix-slices"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SEC 06 — DUAL DEADLINE COMPARISON (1,000-CELL WAFFLE)
+         ================================================================ -->
+    <section id="sec-dual" class="section section-glass" data-chapter="06">
+      <div class="wrap">
+        <p class="kicker" data-i18n="dual.kicker"></p>
+        <h2 class="sec-title" data-brush data-i18n="dual.heading"></h2>
+        <p class="sec-sub" data-i18n="dual.sub"></p>
+
+        <div class="dual-grid">
+          <div>
+            <div class="stage-ctrl-group">
+              <button type="button" class="ctrl-btn" data-dual="check04" aria-pressed="false" data-i18n="dual.btn04"></button>
+              <button type="button" class="ctrl-btn" data-dual="check03" aria-pressed="true" data-i18n="dual.btn03"></button>
+              <button type="button" class="ctrl-btn" data-dual="plan03" aria-pressed="false" data-i18n="dual.btnPlan03"></button>
+            </div>
+
+            <div class="dual-metrics">
+              <div class="d-stat is-good">
+                <div id="dual-ready" class="d-stat-num">600</div>
+                <div class="d-stat-lbl" data-i18n="dual.mReady"></div>
+              </div>
+              <div class="d-stat is-bad">
+                <div id="dual-late" class="d-stat-num">400</div>
+                <div class="d-stat-lbl" data-i18n="dual.mLate"></div>
+              </div>
+              <div class="d-stat">
+                <div id="dual-total" class="d-stat-num">1.000</div>
+                <div class="d-stat-lbl" data-i18n="dual.mTotal"></div>
+              </div>
+            </div>
+
+            <p id="dual-desc" class="sim-msg" style="margin:0;"></p>
+          </div>
+
+          <div class="waffle-box">
+            <div class="spec-row-lbl" data-i18n="dual.waffleTitle"></div>
+            <canvas id="waffle-canvas" style="width:100%;height:340px;margin-top:12px;display:block;" aria-label="Matriks 1.000 persetujuan sintetis"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SEC 07 — 15,625 EVIDENCE BARS + COST RATIO + BREAK-EVEN
+         ================================================================ -->
+    <section id="sec-evidence" class="section" data-chapter="07">
+      <div class="wrap">
+        <p class="kicker" data-i18n="evidence.kicker"></p>
+        <h2 class="sec-title" data-brush data-i18n="evidence.heading"></h2>
+        <p class="sec-sub" data-i18n="evidence.sub"></p>
+
+        <div class="ev-grid">
+          <div class="panel">
+            <div class="spec-row-lbl" data-i18n="evidence.regimeLabel" style="margin-bottom:10px;"></div>
+            <div class="preset-row">
+              <button type="button" class="ctrl-btn" data-regime="dasar" aria-pressed="true" data-i18n="evidence.rDasar"></button>
+              <button type="button" class="ctrl-btn" data-regime="serentak" aria-pressed="false" data-i18n="evidence.rSerentak"></button>
+              <button type="button" class="ctrl-btn" data-regime="ekstrem" aria-pressed="false" data-i18n="evidence.rEkstrem"></button>
+              <button type="button" class="ctrl-btn" data-regime="ringan" aria-pressed="false" data-i18n="evidence.rRingan"></button>
+              <button type="button" class="ctrl-btn" data-regime="tepat" aria-pressed="false" data-i18n="evidence.rTepat"></button>
+            </div>
+            <div style="font-family:var(--f-mono);font-size:10.5px;margin-bottom:16px;color:var(--ink-dim);">
+              <span style="color:var(--vermilion)">■</span> <span data-i18n="evidence.legFail"></span> &nbsp;&nbsp;
+              <span style="color:var(--cryo)">■</span> <span data-i18n="evidence.legHold"></span>
+            </div>
+            <div id="ev-bars"></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="panel">
+              <div class="spec-row-lbl" data-i18n="evidence.costTitle" style="margin-bottom:12px;"></div>
+              <div class="slider-block" style="margin-bottom:10px;">
+                <div class="slider-head">
+                  <label for="cost-ratio" data-i18n="evidence.costLabel" style="font-size:0.86rem;"></label>
+                  <span id="cost-ratio-val" class="slider-val">1,50×</span>
+                </div>
+                <input id="cost-ratio" type="range" min="0.5" max="4.0" step="0.05" value="1.5" />
+              </div>
+              <canvas id="cost-canvas" class="canvas-chart"></canvas>
+              <p id="cost-live-summary" style="font-family:var(--f-mono);font-size:10.5px;color:var(--amber);margin:8px 0 4px;"></p>
+              <p style="font-size:0.84rem;color:var(--ink-dim);margin:0;" data-i18n="evidence.costNote"></p>
+            </div>
+
+            <div class="panel">
+              <div class="spec-row-lbl" data-i18n="evidence.beTitle" style="margin-bottom:12px;"></div>
+              <div class="slider-block" style="margin-bottom:12px;">
+                <div class="slider-head">
+                  <label for="be-b" data-i18n="evidence.beCostLbl" style="font-size:0.85rem;"></label>
+                  <span id="be-b-val" class="slider-val">Rp3,0 juta</span>
+                </div>
+                <input id="be-b" type="range" min="1.5" max="6.0" step="0.5" value="3.0" />
+              </div>
+              <div class="slider-block" style="margin-bottom:14px;">
+                <div class="slider-head">
+                  <label for="be-u" data-i18n="evidence.beSaveLbl" style="font-size:0.85rem;"></label>
+                  <span id="be-u-val" class="slider-val">Rp50.000</span>
+                </div>
+                <input id="be-u" type="range" min="20" max="150" step="5" value="50" />
+              </div>
+              <div class="receipt-lines" style="margin-bottom:12px;">
+                <div class="r-line">
+                  <div class="r-line-lbl" data-i18n="evidence.beResultLbl"></div>
+                  <div id="be-yr" class="r-line-num">60</div>
+                </div>
+                <div class="r-line is-cond">
+                  <div class="r-line-lbl" data-i18n="evidence.beWeekLbl"></div>
+                  <div id="be-wk" class="r-line-num">1,15</div>
+                </div>
+              </div>
+              <p style="font-size:0.83rem;color:var(--ink-dim);margin:0;" data-i18n="evidence.beCaveat"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="glyph-seam" aria-hidden="true">
+      <span>SEAM 04 | LOAD-CELL SIGNAL INSTRUMENTATION</span>
+      <span class="glyph-stream"></span>
+      <span>H(jω) = 1 / (1 + jωτ)</span>
+    </div>
+
+    <!-- ================================================================
+         SEC 08 — INTERACTIVE BODE PLOT + STEP RESPONSE + LIVE OSCILLOSCOPE
+         ================================================================ -->
+    <section id="sec-bode" class="section section-glass" data-chapter="08">
+      <div class="wrap">
+        <p class="kicker" data-i18n="bode.kicker"></p>
+        <h2 class="sec-title" data-brush data-i18n="bode.heading"></h2>
+        <p class="sec-sub" data-i18n="bode.sub"></p>
+
+        <div class="panel">
+          <div class="slider-block" style="max-width:540px;">
+            <div class="slider-head">
+              <label for="bode-tau" data-i18n="bode.tauLabel"></label>
+              <span id="bode-tau-val" class="slider-val">2,0 s</span>
+            </div>
+            <input id="bode-tau" type="range" min="0.5" max="5.0" step="0.1" value="2.0" />
+          </div>
+
+          <div class="bode-kpis">
+            <div class="bode-kpi">
+              <div id="kpi-fc" class="bode-kpi-val">0,0796 Hz</div>
+              <div class="bode-kpi-lbl" data-i18n="bode.fcLbl"></div>
+            </div>
+            <div class="bode-kpi">
+              <div id="kpi-att" class="bode-kpi-val">−22,0 dB</div>
+              <div class="bode-kpi-lbl" data-i18n="bode.attLbl"></div>
+            </div>
+            <div class="bode-kpi">
+              <div id="kpi-settle" class="bode-kpi-val">9,2 dtk</div>
+              <div class="bode-kpi-lbl" data-i18n="bode.settleLbl"></div>
+            </div>
+          </div>
+
+          <div class="bode-grid">
+            <div>
+              <div class="spec-row-lbl" data-i18n="bode.magTitle" style="margin-bottom:6px;"></div>
+              <canvas id="bode-mag" class="canvas-chart"></canvas>
+            </div>
+            <div>
+              <div class="spec-row-lbl" data-i18n="bode.phaseTitle" style="margin-bottom:6px;"></div>
+              <canvas id="bode-phase" class="canvas-chart"></canvas>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;">
+            <div class="spec-row-lbl" data-i18n="bode.stepTitle" style="margin-bottom:6px;"></div>
+            <canvas id="bode-step" class="canvas-chart"></canvas>
+          </div>
+
+          <div class="live-wave-box">
+            <div class="spec-row-lbl" data-i18n="bode.liveWaveTitle" style="margin-bottom:8px;"></div>
+            <canvas id="bode-live-wave" aria-label="Osiloskop langsung sinyal timbangan mentah melawan hasil tapis"></canvas>
+          </div>
+
+          <p class="sim-msg" style="margin:18px 0 0;" data-i18n="bode.caveat"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SEC 09 — HONEST LIMITS, FIELD VALIDATION & DESIGN TEAM
+         ================================================================ -->
+    <section id="sec-roadmap" class="section" data-chapter="09">
+      <div class="wrap">
+        <p class="kicker" data-i18n="roadmap.kicker"></p>
+        <h2 class="sec-title" data-brush data-i18n="roadmap.heading"></h2>
+        <p class="sec-sub" data-i18n="roadmap.sub"></p>
+
+        <div class="limits-grid">
+          <article class="limit-card">
+            <h3 data-i18n="roadmap.lim1T"></h3>
+            <p data-i18n="roadmap.lim1D"></p>
+          </article>
+          <article class="limit-card">
+            <h3 data-i18n="roadmap.lim2T"></h3>
+            <p data-i18n="roadmap.lim2D"></p>
+          </article>
+          <article class="limit-card">
+            <h3 data-i18n="roadmap.lim3T"></h3>
+            <p data-i18n="roadmap.lim3D"></p>
+          </article>
+        </div>
+
+        <div id="sec-team" style="margin-top:64px;padding-top:44px;border-top:1px solid var(--line-strong);">
+          <p class="kicker" data-i18n="roadmap.teamKicker">PERANCANG & PENGEMBANG — TIM ENGINEER NYENTRIK</p>
+          <div class="team-grid">
+            <article class="team-card">
+              <div class="team-badge" data-i18n="roadmap.leadBadge">KETUA TIM  |  PERANCANG & PENGEMBANG</div>
+              <h3 class="team-name" data-brush>Bimo Satrio</h3>
+              <div class="team-dept" data-i18n="roadmap.leadDept">Teknik Komputer — Fakultas Ilmu Komputer, Universitas Brawijaya</div>
+              <p class="team-scope" data-i18n="roadmap.leadScope"></p>
+            </article>
+            <article class="team-card">
+              <div class="team-badge" data-i18n="roadmap.memBadge">ANGGOTA TIM  |  PERANCANG & PENGEMBANG</div>
+              <h3 class="team-name" data-brush>Muhammad Revan Alkamar</h3>
+              <div class="team-dept" data-i18n="roadmap.memDept">Teknik Elektro — Fakultas Teknik, Universitas Brawijaya</div>
+              <p class="team-scope" data-i18n="roadmap.memScope"></p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Giant Kinetic Footer (footer.design inspired) -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <div>
+          <div class="spec-row-lbl" data-i18n="footer.dataLbl"></div>
+          <div class="footer-csvs">
+            <a class="csv-chip" href="data/rekap.csv" download>rekap.csv</a>
+            <a class="csv-chip" href="data/tenggat.csv" download>tenggat.csv</a>
+            <a class="csv-chip" href="data/dasar.csv" download>dasar.csv</a>
+            <a class="csv-chip" href="data/ekstrem.csv" download>ekstrem.csv</a>
+            <a class="csv-chip" href="data/serentak.csv" download>serentak.csv</a>
+          </div>
+        </div>
+        <a href="#top" class="retro-btn is-ghost is-sm">
+          <span class="btn-fill btn-fill-1"></span>
+          <span class="btn-fill btn-fill-2"></span>
+          <span data-i18n="footer.backTop">KEMBALI KE ATAS</span>
+        </a>
+      </div>
+
+      <div class="giant-word" data-brush-zone>KAPSTAN</div>
+
+      <div class="footer-bottom">
+        <span data-i18n="footer.tagline"></span>
+        <span data-i18n="footer.note"></span>
+      </div>
+    </div>
+  </footer>
+  <!-- Alight-Motion Bottom Keyframe Timeline & Real-Time Oscilloscope HUD Dock -->
+  <div class="hud-dock" aria-hidden="true">
+    <span id="hud-chapter" class="hud-ch">CH 00</span>
+    <span id="hud-tc" class="hud-tc">TC 00:00:00</span>
+    <div class="hud-prog"><div id="hud-prog-fill" class="hud-prog-fill"></div></div>
+    <canvas id="hud-wave"></canvas>
+    <span style="color:var(--ink);">KPS-01 | LIVE</span>
+  </div>
+</body>
+</html>
